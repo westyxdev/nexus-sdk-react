@@ -3,6 +3,8 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { NexusConfigError } from '../src/core';
 import {
+  NexusError,
+  NexusNotInitializedError,
   NexusProvider,
   useConfig,
   useEvaluateAB,
@@ -391,12 +393,20 @@ describe('value hooks', () => {
     await waitFor(() => { expect(screen.getByText('overdue')).toBeDefined(); });
   });
 
-  it('useNexus throws a directed error outside a provider', () => {
+  it('useNexus throws NexusNotInitializedError outside a provider', () => {
     function Orphan(): React.ReactElement {
       useNexus();
       return <span>never</span>;
     }
-    expect(() => render(<Orphan />)).toThrow(/must be called inside a <NexusProvider>/);
+    let caught: unknown;
+    try {
+      render(<Orphan />);
+    } catch (err: unknown) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(NexusError);
+    expect(caught).toBeInstanceOf(NexusNotInitializedError);
+    expect((caught as Error).message).toMatch(/must be called inside a <NexusProvider>/);
   });
 });
 

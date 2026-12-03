@@ -13,6 +13,7 @@ import { NexusClosedError, type NexusHaltReason, type NexusStreamState, type Nex
 import { configSignature } from './config-signature';
 import { sameValue } from './equality';
 import { NexusClient, type NexusConfig } from './nexus-client';
+import { NexusNotInitializedError } from './nexus-errors';
 
 // ── Context ───────────────────────────────────────────────────────────────────
 
@@ -148,15 +149,12 @@ export function NexusProvider({
 /**
  * The `NexusClient` from the nearest `<NexusProvider>`.
  *
- * @throws {Error} When called outside a `<NexusProvider>`.
+ * @throws {NexusNotInitializedError} When called outside a `<NexusProvider>`.
  */
 export function useNexus(): NexusClient {
   const client = useContext(NexusContext);
   if (!client) {
-    throw new Error(
-      'nexus: useNexus() must be called inside a <NexusProvider>. ' +
-        'Wrap the component tree with <NexusProvider config={...}>.',
-    );
+    throw new NexusNotInitializedError();
   }
   return client;
 }

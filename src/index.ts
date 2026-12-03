@@ -3,6 +3,7 @@ export { NexusClient } from './nexus-client';
 export type { NexusConfig } from './nexus-client';
 
 // ── React integration ─────────────────────────────────────────────────────────
+export { NexusNotInitializedError } from './nexus-errors';
 export {
   NexusProvider,
   useConfig,
