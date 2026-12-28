@@ -9,7 +9,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { NexusClosedError, type NexusHaltReason, type NexusStreamState, type NexusSyncError } from './core';
+import {
+  NexusClosedError,
+  type NexusConnectionState,
+  type NexusHaltReason,
+  type NexusStreamState,
+  type NexusSyncError,
+} from './core';
 import { configSignature } from './config-signature';
 import { sameValue } from './equality';
 import { NexusClient, type NexusConfig } from './nexus-client';
@@ -309,6 +315,24 @@ export function useNexusSyncErrors(): readonly NexusSyncError[] {
   return useNexusValue(selectSyncErrors);
 }
 
+/** Most recent transport, timeout, 5xx, oversized, or invalid-JSON sync error, or `null`. */
+export function useNexusLastSyncError(): Error | null {
+  return useNexusValue(selectLastSyncError);
+}
+
+/**
+ * Overall sync connectivity state:
+ * - `'online'`: last sync succeeded and no server refusal hold is active.
+ * - `'offline'`: last sync failed with a transport, timeout, 5xx, oversized, or invalid-JSON error
+ *   and no server refusal hold is active.
+ * - `'degraded'`: server refused the sync (402, 423, 429, 4xx, quarantine, environment disabled, or halt);
+ *   broader than `useNexusDegraded()` (which excludes plain 429 and unmapped 4xx). Takes precedence
+ *   over `'offline'` while a hold is active, so `lastSyncError` may be non-null. Refusals clear `lastSyncError`.
+ */
+export function useNexusConnectionState(): NexusConnectionState {
+  return useNexusValue(selectConnectionState);
+}
+
 /** The live stream's status. */
 export interface NexusStreamStatus {
   /** `true` while the stream is connected and delivering updates. */
@@ -439,3 +463,5 @@ const selectHaltReason = (client: NexusClient): NexusHaltReason | null => client
 const selectQuarantinedUntil = (client: NexusClient): number | null =>
   client.quarantinedUntil ? client.quarantinedUntil.getTime() : null;
 const selectSyncErrors = (client: NexusClient): readonly NexusSyncError[] => client.syncErrors;
+const selectLastSyncError = (client: NexusClient): Error | null => client.lastSyncError;
+const selectConnectionState = (client: NexusClient): NexusConnectionState => client.connectionState;

@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.24.0] - 2026-12-28
+
+Shared core `@westyx-nexus/sdk-internal` `0.25.0`. Both packages share the version (`@westyx-nexus/openfeature-provider-react` requires `@westyx-nexus/sdk-react` `>=0.24.0`).
+
+### Added
+- Transport sync error observability: `useNexusLastSyncError()`, `useNexusConnectionState()`, and re-exported `NexusConnectionState` (`'online' | 'offline' | 'degraded'`). Note: an unreachable dev-session broker in a keyless dev session raises `NexusDevSessionError` (recorded as a halt / `'degraded'`), and plain 429/4xx refusals also report `'degraded'`.
+
+### Changed
+- Transport and oversized-response sync failures now notify `subscribe()` listeners.
+- Read-driven refreshes wait during transport retry backoff (`syncRetryAfter`) and for 5 minutes after an oversized response.
+
+### Fixed
+- `sameValue()` now treats distinct `Error` instances as unequal so consecutive distinct sync errors trigger re-renders for `useNexusLastSyncError()`.
+
+## [0.23.0] - 2026-12-23
+
+Shared core `@westyx-nexus/sdk-internal` `0.24.0`.
+
+### Added
+- Keyless developer sessions accept the relative `/__westyx/api` endpoint, for `westyx dev run` against a `wxnet`-tunneled Nexus instance.
+
+## [0.22.3] - 2026-12-10
+
+### Changed
+- Publish to npmjs.com through OIDC Trusted Publishing; no runtime changes.
+
+## [0.22.2] - 2026-12-03
+
+### Fixed
+- `useNexus()` and the hooks built on it now throw the exported `NexusNotInitializedError` (a `NexusError`) instead of a plain `Error` when called outside `<NexusProvider>`.
+
 ## [0.22.1] - 2026-11-30
 
 ### Changed
