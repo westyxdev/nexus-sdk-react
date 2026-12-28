@@ -14,7 +14,7 @@ change, and a read never waits for the network.
 | `@westyx-nexus/sdk-react` | `NexusProvider`, the hooks, and `NexusClient` |
 | `@westyx-nexus/openfeature-provider-react` | The OpenFeature provider for `@openfeature/react-sdk` |
 
-Both require React 18 or newer and share one version number. Latest release: **v0.22.1**.
+Both require React 18 or newer and share one version number. Latest release: **v0.24.0**.
 
 ## Install
 
@@ -70,7 +70,9 @@ variables, the server side with the Node.js SDK, a Vite variant and the errors y
 ## What to know
 
 - **Status hooks.** `useNexusDegraded()` is `true` while reads come from a snapshot the client cannot
-  refresh; `useNexusHaltReason()` says why (`'service_locked'`, `'unauthorized'`, ...), and
+  refresh; `useNexusHaltReason()` says why (`'service_locked'`, `'unauthorized'`, ...),
+  `useNexusLastSyncError()` returns the latest transport/timeout/5xx/oversized/invalid-JSON sync
+  error, `useNexusConnectionState()` reports `'online' | 'offline' | 'degraded'`, and
   `useNexusSyncErrors()` lists what the server left out of the last payload.
 - **Config values are frozen.** An object or array from `useConfig` / `getConfig` throws on mutation
   in strict mode, so no component can change what another one reads. Copy it to edit it.
@@ -81,7 +83,7 @@ variables, the server side with the Node.js SDK, a Vite variant and the errors y
 - **Browser main thread only.** The provider renders in a browser tab; it is not supported in a Web
   or Service Worker.
 - **OpenFeature.** `@westyx-nexus/openfeature-provider-react` needs `@westyx-nexus/sdk-react`
-  `>=0.21.0` and `@openfeature/web-sdk` `^1.10.0` as peers.
+  `>=0.24.0` and `@openfeature/web-sdk` `^1.10.0` as peers.
 
 ## Version history
 

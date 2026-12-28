@@ -11,9 +11,11 @@ export {
   useFlag,
   useNexus,
   useNexusBillingOverdue,
+  useNexusConnectionState,
   useNexusDegraded,
   useNexusHaltReason,
   useNexusKind,
+  useNexusLastSyncError,
   useNexusQuarantinedUntil,
   useNexusStreamStatus,
   useNexusSync,
@@ -39,6 +41,7 @@ export {
 
 export type {
   NexusChangeListener,
+  NexusConnectionState,
   NexusHaltReason,
   NexusLogFields,
   NexusLogger,
